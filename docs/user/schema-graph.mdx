@@ -1,6 +1,6 @@
 ---
 title: Schema graph
-description: See how an API's schemas refer to each other, and which operations use each one, as an interactive graph.
+description: See how an API's schemas refer to each other and which operations use each one, as an interactive graph or as a tree you read field by field.
 docType: how-to
 ---
 
@@ -79,13 +79,65 @@ The toolbar sits along the top of the canvas.
   minWidth={640}
 />
 
+## Reading it as a tree
+
+**Graph | Tree** at the start of the toolbar switches the same focus between the canvas and a
+tree. The tree answers the questions the canvas is slow at: what exactly an endpoint sends and
+returns, and what a change to a schema would touch. Press `G` to switch back and forth.
+
+**Contains** lists every field of the focus with its type. A field whose type is another schema
+opens in place, so `lineItems: LineItem[]` opens into `sku`, `quantity` and `unitPrice: Money`.
+Optional fields have a `?`, short enums are printed in full, and a field that comes from an
+`allOf` says which schema it's from. A field that can hold one of several schemas opens into one
+row for each.
+
+**Used by** goes the other way. It lists every field that holds the schema, then the fields that
+hold those, until it reaches the operations that send or return it. Each operation is tagged with
+its role, such as `request` or `response 200`.
+
+<Screenshot
+  src="/images/product/studio-schema-tree.webp"
+  alt="The Graph section in Tree mode with Order as the focus, opened two levels deep. customer opens into Customer's fields, and Customer's recentOrders field, an Order array, is marked cycle, the root. lineItems opens into LineItem's fields and total into Money's, with currency showing its three values."
+  caption="Order, opened two levels. recentOrders leads back to Order, so it stops there."
+  width={1600}
+  height={838}
+  minWidth={640}
+/>
+
+The focus can also be an operation. Pick one under **Operations** in the **Focus** list, or
+choose **Show payload as tree** at the top of an operation in the **Operations** tab. The tree
+lists the operation's parameters, its request body and each response, with the body and the
+success responses already open.
+
+A schema that refers back to one already above it on the same branch is marked
+`↺ cycle` and doesn't open, so the tree always ends. Click the mark to go to where the cycle
+closes. When **Collapse repeats** is on, a schema that's already open higher up in the tree is
+marked `↑ above` and stays closed. Click it to jump there.
+
+The rest of the toolbar in Tree mode:
+
+- **Back** returns to the previous focus. `Backspace` does the same.
+- **Open 2 levels** opens everything two levels down from the top.
+- **Copy as text** copies the rows on screen as an indented outline, ready to paste into a review
+  or a ticket.
+
+In the tree, the arrow keys move between rows and open or close them. `Enter` makes the selected
+row's schema the focus, opens an operation's payload, or goes to where a cycle closes. `Tab`
+switches between **Contains** and **Used by**.
+
+Studio remembers whether you were on the graph or the tree, which way the tree reads, and the
+focus, separately for each API.
+
 ## When it's useful
 
 To learn a large spec, start from the most-connected schema and follow the links. It's often
 quicker than reading the YAML top to bottom.
 
-To see what a change affects, choose **With operations** and click the schema before you change
-it. You see the schemas that include it and the operations that send or return it.
+To see what a change affects, switch to **Tree**, focus on the schema and choose **Used by**. You
+get every field that holds it and the operations that send or return it. On the canvas,
+**With operations** shows the same thing for the schema's direct neighbours.
+
+To check a payload, focus the tree on the operation and copy it as text.
 
 A model that refers back to itself is marked on the canvas. In a file, that's easy to miss.
 
@@ -94,12 +146,14 @@ A model that refers back to itself is marked on the canvas. In a file, that's ea
 - Only `$ref` links to `#/components/schemas/...` in the same document become lines. A `$ref` to
   another file or a URL is ignored.
 - The graph shows the spec as Studio holds it. It doesn't fetch anything.
+- In the tree, a parent with many children shows 40 at a time, with **Show more** for the rest.
 
 ## The open-source library
 
 The graph is built on [`@spec0/schema-graph`](https://github.com/spec-0/schema-graph), a small
 MIT-licensed library. It reads an OpenAPI document and returns a plain data model of schemas,
-operations and the links between them, with an optional React component that draws it. You can use
+operations and the links between them, with optional React components for the graph and the
+tree. You can use
 it in your own tools. It makes no network calls. Its layout uses
 [ELK](https://eclipse.dev/elk/), the Eclipse Layout Kernel.
 

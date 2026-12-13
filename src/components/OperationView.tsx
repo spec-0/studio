@@ -12,7 +12,7 @@ import type { AuthState, BodyInput, MultipartPart } from "../lib/request";
 import type { LinkTarget } from "../lib/chainLinks";
 import { Description } from "./Description";
 import { descriptionText } from "../lib/markdown";
-import { AlignLeft, Plus, RotateCcw, X } from "lucide-react";
+import { AlignLeft, ListTree, Plus, RotateCcw, X } from "lucide-react";
 import { CodeEditor } from "./CodeEditor";
 import { SchemaFields } from "./SchemaFields";
 import { OperationDocs } from "./OperationDocs";
@@ -69,6 +69,8 @@ interface Props {
    * operation's title isn't repeated.
    */
   extraTab?: { label: ReactNode; content: ReactNode; active: boolean; onActive: (active: boolean) => void };
+  /** Open the Graph section's tree on this operation: everything it sends and returns, field by field. */
+  onShowPayloadTree?: () => void;
 }
 
 export interface RequestValues {
@@ -100,6 +102,7 @@ export function OperationView({
   linkSlot,
   bodyExtra,
   extraTab,
+  onShowPayloadTree,
 }: Props) {
   const slot = (target: LinkTarget, value: string, control: ReactNode) =>
     linkSlot ? linkSlot(target, value, control) : control;
@@ -316,6 +319,16 @@ export function OperationView({
                 Discard changes
               </button>
             </span>
+          )}
+          {onShowPayloadTree && (
+            <button
+              type="button"
+              className="btn ghost sm op-tree-link"
+              onClick={onShowPayloadTree}
+              title="Every parameter, body field and response of this operation, as a tree"
+            >
+              <ListTree size={13} /> Show payload as tree
+            </button>
           )}
         </div>
         {(op.operationId || summaryLine) && (
