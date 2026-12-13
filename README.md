@@ -108,6 +108,9 @@ The Graph tab shows which schemas refer to which, and which operations use
 them. Click a schema to see its fields and an example. Drag the boxes around
 and the lines follow; **Tidy up** puts them back.
 
+Switch to **Tree** to read a schema or an operation field by field, or to see
+every field and endpoint that uses a schema before you change it.
+
 <p align="center">
   <img alt="The Graph tab of the sample Orders API, laid out in columns with each line starting at its field: the Money, Customer and Address boxes are dragged to new places and their lines follow, then Tidy up lays the graph out again" src=".github/assets/readme/schema-graph.gif" width="720"><br>
   <sub>The Graph tab of the sample Orders API.</sub>

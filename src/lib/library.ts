@@ -37,6 +37,10 @@ export interface ApiState {
   authScheme?: string | null;
   /** Which face of the document you were reading: raw text or the reference. */
   docTab?: "raw" | "reference";
+  /** The Graph section: the graph or the tree, which way the tree reads, and what it's focused on. */
+  graphMode?: "graph" | "tree";
+  treeDirection?: "contains" | "usedBy";
+  graphFocus?: string | null;
 }
 
 export interface LibraryEntry {

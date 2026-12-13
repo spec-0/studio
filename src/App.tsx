@@ -125,6 +125,10 @@ export default function App() {
     setSchemaName,
     graphFocus,
     setGraphFocus,
+    graphMode,
+    setGraphMode,
+    treeDirection,
+    setTreeDirection,
     docText,
     docTab,
     setDocTab,
@@ -474,6 +478,13 @@ export default function App() {
     } else {
       showView(next);
     }
+  };
+
+  /** The Graph section's tree, rooted at an operation: everything it sends and returns. */
+  const showPayloadTree = (operationId: string) => {
+    setGraphFocus(operationId);
+    setGraphMode("tree");
+    showSection("graph");
   };
 
   const onTopTab = (next: TopTab) => {
@@ -1021,6 +1032,10 @@ export default function App() {
                       spec={spec!}
                       focus={graphFocus}
                       onFocus={setGraphFocus}
+                      mode={graphMode}
+                      onMode={setGraphMode}
+                      direction={treeDirection}
+                      onDirection={setTreeDirection}
                       panelWidth={settings.graphPanel}
                       onPanelWidth={(graphPanel) => patchSettings({ graphPanel })}
                       onSelectOperation={showOperation}
@@ -1088,6 +1103,7 @@ export default function App() {
                                   : null
                               }
                               onConfigureOAuth={(schemeName) => setShowOAuth({ prefill: schemeName })}
+                              onShowPayloadTree={() => showPayloadTree(operation.id)}
                               oauthStatus={
                                 current?.oauth
                                   ? { ok: Boolean(oauthToken?.accessToken), label: describeExpiry(oauthToken) }

@@ -659,6 +659,19 @@ table.fields td.desc { color: hsl(var(--ink-2)); }
   --sg-accent: hsl(var(--primary));
   --sg-accent-ring: hsl(var(--primary) / 0.22);
   --sg-panel-bg: hsl(var(--surface));
+  /* The tree reads these as well. */
+  --sg-guide: hsl(var(--border-strong));
+  --sg-row-hover: hsl(var(--surface));
+  --sg-row-selected: hsl(var(--accent-soft));
+  --sg-cycle: hsl(var(--warning));
+  --sg-repeat: hsl(var(--method-patch));
+  --sg-method-get: hsl(var(--method-get));
+  --sg-method-post: hsl(var(--method-post));
+  --sg-method-put: hsl(var(--method-put));
+  --sg-method-patch: hsl(var(--method-patch));
+  --sg-method-delete: hsl(var(--method-delete));
+  --sg-font-mono: var(--font-mono);
+  --sg-font-sans: var(--font-sans);
 }
 /* React Flow's own chrome (controls and the dotted background) is themed
    separately; it doesn't read the package's tokens. */
@@ -4505,6 +4518,21 @@ tr:hover .row-actions .icon-btn, .row-actions .icon-btn:focus-visible { opacity:
 .graph-wrap .react-flow__controls { left: auto; right: 10px; bottom: 10px; box-shadow: none; border: 1px solid hsl(var(--border)); border-radius: 7px; overflow: hidden; }
 @media (max-width: 1100px) { .graph-legend > span:last-child { display: none; } }
 
+/* Tree mode: the toolbar sits above the rows instead of floating over them,
+   and the tree takes the rest of the height. */
+.graph-wrap.tree-mode { display: flex; flex-direction: column; }
+.graph-wrap.tree-mode .graph-toolbar {
+  position: static;
+  order: -1;
+  padding: 10px;
+  border-bottom: 1px solid hsl(var(--border));
+  background: hsl(var(--bg));
+}
+.graph-wrap.tree-mode .graph-tree { flex: 1; min-height: 0; padding-top: 6px; }
+/* Operation ids can be long; the list shows them in full when it's open. */
+.graph-wrap.tree-mode .graph-focus .select { width: 300px; max-width: 32vw; }
+.graph-toolbar .btn svg { margin-right: 2px; }
+
 /* The scratch screen's list of requests: a row each, with duplicate and remove
    on hover or keyboard focus, as quiet as the operation list. */
 .scratch-new { width: calc(100% - 12px); margin: 6px 6px 4px; justify-content: flex-start; }
@@ -4523,3 +4551,6 @@ tr:hover .row-actions .icon-btn, .row-actions .icon-btn:focus-visible { opacity:
 }
 .scratch-row:hover .scratch-row-actions,
 .scratch-row:focus-within .scratch-row-actions { display: flex; }
+
+/* "Show payload as tree" sits at the end of the operation title. */
+.op-tree-link { margin-left: auto; }

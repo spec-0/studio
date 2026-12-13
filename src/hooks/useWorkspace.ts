@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import type { DocumentTab } from "../components/DocumentView";
+import type { GraphMode } from "../components/GraphView";
 import type { SidebarTab } from "../components/Sidebar";
 import type { EnvironmentFile } from "../lib/env";
 import { fingerprint, type HistoryEntry } from "../lib/history";
@@ -41,6 +42,8 @@ export function useWorkspace(
   const [operation, setOperation] = useState<OperationSpec | null>(null);
   const [schemaName, setSchemaName] = useState<string | null>(null);
   const [graphFocus, setGraphFocus] = useState<string | null>(null);
+  const [graphMode, setGraphMode] = useState<GraphMode>("graph");
+  const [treeDirection, setTreeDirection] = useState<"contains" | "usedBy">("contains");
 
   // The document itself: the text as imported. The two facts about it that
   // Studio can't read out of the spec are in useDocumentFacts.
@@ -77,8 +80,11 @@ export function useWorkspace(
       tab,
       authScheme: auth?.schemeName ?? null,
       docTab,
+      graphMode,
+      treeDirection,
+      graphFocus,
     });
-  }, [route, current, server, activeEnvId, operation, tab, auth?.schemeName, docTab]);
+  }, [route, current, server, activeEnvId, operation, tab, auth?.schemeName, docTab, graphMode, treeDirection, graphFocus]);
 
   /**
    * Show a parsed spec, restoring where you were in it last time.
@@ -107,9 +113,14 @@ export function useWorkspace(
         null;
       setOperation(restoredOperation);
       setSchemaName(parsed.schemas[0]?.name ?? null);
-      // The graph starts on this spec's most-connected schema, not on whatever
-      // was clicked in the last API's graph.
-      setGraphFocus(null);
+      // The Graph section comes back as you left it in this API. A focus the
+      // spec no longer has falls back to the most-connected schema.
+      const knownFocus =
+        state.graphFocus &&
+        (parsed.schemas.some((s) => s.name === state.graphFocus) || parsed.operations.some((op) => op.id === state.graphFocus));
+      setGraphFocus(knownFocus ? state.graphFocus! : null);
+      setGraphMode(state.graphMode ?? "graph");
+      setTreeDirection(state.treeDirection ?? "contains");
       // A request tab lands on its operation, whichever view the API was left on.
       const sidebarTab = focused && state.tab === "schemas" ? "operations" : (state.tab ?? "operations");
       setTab(sidebarTab);
@@ -152,6 +163,10 @@ export function useWorkspace(
     setSchemaName,
     graphFocus,
     setGraphFocus,
+    graphMode,
+    setGraphMode,
+    treeDirection,
+    setTreeDirection,
     docText,
     docTab,
     setDocTab,
